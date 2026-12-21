@@ -31,6 +31,7 @@ const reauthBaseQueryWrapper = <F extends BaseQueryFn<
         // lock other requests until refresh token api returned
         const release = await mutex.acquire();
 
+        // same endpoint as authApi.refreshToken
         const refreshResult = await baseQuery({ url: "refreshToken", method: "POST" }, api, extraOptions);
 
         if (refreshResult.data) {
