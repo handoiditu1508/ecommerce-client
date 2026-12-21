@@ -49,6 +49,10 @@
 - `npm run lint` — run ESLint over the repo.
 - `npm run lint:fix` — apply ESLint auto-fixes.
 - `npm run preview` — preview the production build locally.
+- `npm test` — run Vitest in watch mode.
+- `npm run test:run` — run all tests once.
+- `npm run test:coverage` — run all tests once with coverage (HTML in `coverage/index.html`, Cobertura in `coverage/cobertura-coverage.xml`).
+- `npx vitest run <path or name>` — run only matching test files.
 
 ## Boundaries
 
