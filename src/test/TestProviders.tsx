@@ -1,6 +1,8 @@
 import { ConfirmationDialogProvider } from "@/features/confirmationDialog";
 import { AppStore } from "@/redux/store";
 import AppThemeProvider from "@/themes/AppThemeProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { ReactNode } from "react";
 import { Provider } from "react-redux";
 
@@ -18,7 +20,9 @@ function TestProviders({ store, children }: TestProvidersProps) {
     <Provider store={store}>
       <ConfirmationDialogProvider>
         <AppThemeProvider noSsr>
-          {children}
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            {children}
+          </LocalizationProvider>
         </AppThemeProvider>
       </ConfirmationDialogProvider>
     </Provider>

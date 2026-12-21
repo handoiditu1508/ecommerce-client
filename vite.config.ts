@@ -7,7 +7,8 @@ import mkcert from "vite-plugin-mkcert";
 export default defineConfig({
   plugins: [
     react(),
-    mkcert(), // for https in development
+    // for https in development; skipped under Vitest, where no dev server or certificate is needed
+    ...(process.env.VITEST ? [] : [mkcert()]),
   ],
   envDir: "environments",
   resolve: {

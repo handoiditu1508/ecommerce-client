@@ -167,8 +167,9 @@ export const {
 export const authSelectors = {
   signedIn: (state: RootState): boolean => !!state.auth.expiration,
   tokenExpired: (state: RootState): boolean => !!state.auth.expiration && state.auth.expiration <= Date.now(),
-  refreshTokenExpired: (state: RootState) => (
-    !!state.auth.refreshTokenExpiration && state.auth.refreshTokenExpiration <= Date.now()
+  // true only when a refresh token exists and has not expired
+  refreshTokenValid: (state: RootState): boolean => (
+    !!state.auth.refreshTokenExpiration && state.auth.refreshTokenExpiration > Date.now()
   ),
   expiration: (state: RootState) => state.auth.expiration,
   user: (state: RootState) => state.auth.user,

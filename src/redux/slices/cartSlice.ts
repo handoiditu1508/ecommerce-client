@@ -331,7 +331,7 @@ const addToDehydratedDatas = (
 
     // check over all quantity of data
     const hasVariantData = Object.values(data.productVariants).some((quantity) => quantity > 0);
-    if (hasVariantData) {
+    if (!hasVariantData) {
       datas.splice(dataIndex, 1);
       removedData = data;
     }

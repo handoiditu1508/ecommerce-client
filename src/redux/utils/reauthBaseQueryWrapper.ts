@@ -26,14 +26,14 @@ const reauthBaseQueryWrapper = <F extends BaseQueryFn<
 
     // check response is unauthorized
     // check refresh token exist and not expired
-    if (result.error && result.error.status === 401 && authSelectors.refreshTokenExpired(state)) {
+    if (result.error && result.error.status === 401 && authSelectors.refreshTokenValid(state)) {
       // checking whether the mutex is unlocked
       if (!mutex.isLocked()) {
         // lock other requests until refresh token api returned
         const release = await mutex.acquire();
 
         // same endpoint as authApi.refreshToken
-        const refreshResult = await baseQuery({ url: "refreshToken", method: "POST" }, api, extraOptions);
+        const refreshResult = await baseQuery({ url: "/auth/refreshToken", method: "POST" }, api, extraOptions);
 
         if (refreshResult.data) {
           // store the new token info into store and local storage
