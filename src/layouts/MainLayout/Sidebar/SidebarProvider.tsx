@@ -20,7 +20,7 @@ import PetsIcon from "@mui/icons-material/Pets";
 import WaterDropIcon from "@mui/icons-material/WaterDrop";
 import { useTheme } from "@mui/material/styles";
 import { SwipeableDrawerProps } from "@mui/material/SwipeableDrawer";
-import { ProviderProps, useContext, useEffect, useState } from "react";
+import { ProviderProps, useContext, useState } from "react";
 import { useLocation } from "react-router-dom";
 import SidebarContext, { SidebarContextType, SidebarState } from "./SidebarContext";
 import { SidebarTab } from "./SidebarItem";
@@ -161,13 +161,19 @@ function SidebarProvider(props: SidebarProviderProps) {
   const location = useLocation();
   const [sidebarWidth] = useState<number>(theme.constants.sidebarWidth);
   const { lgAndUp } = useContext(BreakpointsContext);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(false);
   const [miniSidebarWidth] = useState<number>(theme.constants.miniSidebarWidth);
-  const [sidebarVariant, setSidebarVariant] = useState<SwipeableDrawerProps["variant"]>();
   const [sidebarHovered, setSidebarHovered] = useState(false);
   const { mobile } = useContext(InfoContext);
   const displayAsDesktop = lgAndUp && !mobile;
+  const sidebarVariant: SwipeableDrawerProps["variant"] = displayAsDesktop ? "permanent" : "temporary";
+  // sidebar always show on lgAndUp breakpoint, reset open state whenever the breakpoint flips
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(displayAsDesktop);
+  const [prevDisplayAsDesktop, setPrevDisplayAsDesktop] = useState<boolean>(displayAsDesktop);
+  if (prevDisplayAsDesktop !== displayAsDesktop) {
+    setPrevDisplayAsDesktop(displayAsDesktop);
+    setSidebarOpen(displayAsDesktop);
+  }
   const sidebarState: SidebarState = displayAsDesktop
     ? sidebarPinned
       ? "permanent"
@@ -177,7 +183,7 @@ function SidebarProvider(props: SidebarProviderProps) {
     ? (sidebarPinned ? sidebarWidth : miniSidebarWidth)
     : 0;
   document.body.style.setProperty("--sidebar-current-width", `${sidebarCurrentWidth}px`);
-  const [currentSidebarTab, setCurrentSidebarTab] = useState<SidebarTab | undefined | null>(undefined);
+  const currentSidebarTab = flatSidebarTabs.find((sidebarTab) => sidebarTab.to === location.pathname);
 
   const setSidebarOpenWrapper = (value: boolean) => {
     // can not close sidebar on lgAndUp breakpoint
@@ -185,19 +191,6 @@ function SidebarProvider(props: SidebarProviderProps) {
       setSidebarOpen(value);
     }
   };
-
-  useEffect(() => {
-    // sidebar always show on lgAndUp breakpoint
-    setSidebarOpen(displayAsDesktop);
-
-    const variant: SwipeableDrawerProps["variant"] = displayAsDesktop ? "permanent" : "temporary";
-    setSidebarVariant(variant);
-  }, [displayAsDesktop]);
-
-  useEffect(() => {
-    const sidebarTab = flatSidebarTabs.find((sidebarTab) => sidebarTab.to === location.pathname);
-    setCurrentSidebarTab(sidebarTab);
-  }, [location]);
 
   const miniSidebarTransition = (...props: string[]) => theme.transitions.create(props, {
     easing: theme.transitions.easing.sharp,

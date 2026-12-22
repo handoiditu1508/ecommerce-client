@@ -1,4 +1,4 @@
-import { DependencyList, EffectCallback, useEffect, useState } from "react";
+import { DependencyList, EffectCallback, useEffect, useRef } from "react";
 
 /**
  * Accepts a function that contains imperative, possibly effectful code.
@@ -11,13 +11,21 @@ import { DependencyList, EffectCallback, useEffect, useState } from "react";
  * @see https://reactjs.org/docs/hooks-reference.html#useeffect
  */
 export default function useUpdateEffect(effect: EffectCallback, deps?: DependencyList): void {
-  const [isFirstRender, setIsFirstRender] = useState<boolean>(true);
+  const isFirstRender = useRef<boolean>(true);
 
   useEffect(() => {
-    if (!isFirstRender) {
-      return effect();
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+
+      return;
     }
-    setIsFirstRender(false);
+
+    return effect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
+
+  // reset on unmount so StrictMode's simulated remount still skips the first run
+  useEffect(() => () => {
+    isFirstRender.current = true;
+  }, []);
 }

@@ -1,5 +1,5 @@
 import CONFIG from "@/configs";
-import { ProviderProps, useRef, useState } from "react";
+import { ProviderProps, useState } from "react";
 import ConfirmationDialogContext, { ConfirmationDialogContextType } from "./ConfirmationDialogContext";
 import ConfirmationDialogOptions from "./ConfirmationDialogOptions";
 
@@ -13,8 +13,9 @@ export default function ConfirmationDialogProvider(props: ConfirmationDialogProv
   const [cancelButtonText, setCancelButtonText] = useState<string>("Cancel");
   const [confirmButtonText, setConfirmButtonText] = useState<string>("Confirm");
   const [hideCancelButton, setHideCancelButton] = useState<boolean>(false);
-  const onCancel = useRef<() => void | Promise<void>>(CONFIG.EMPTY_FUNCTION);
-  const onConfirm = useRef<() => void | Promise<void>>(CONFIG.EMPTY_FUNCTION);
+  // functions in state must be set through an updater, otherwise React would call them
+  const [onCancel, setOnCancel] = useState<ConfirmationDialogContextType["onCancel"]>(() => CONFIG.EMPTY_FUNCTION);
+  const [onConfirm, setOnConfirm] = useState<ConfirmationDialogContextType["onConfirm"]>(() => CONFIG.EMPTY_FUNCTION);
   const [preventCloseOnConfirm, setPreventCloseOnConfirm] = useState<boolean>(false);
 
   const openDialog = (title: string, options?: ConfirmationDialogOptions) => {
@@ -25,16 +26,16 @@ export default function ConfirmationDialogProvider(props: ConfirmationDialogProv
       setCancelButtonText(options.cancelButtonText || "Cancel");
       setConfirmButtonText(options.confirmButtonText || "Confirm");
       setHideCancelButton(!!options.hideCancelButton);
-      onCancel.current = options.onCancel || CONFIG.EMPTY_FUNCTION;
-      onConfirm.current = options.onConfirm || CONFIG.EMPTY_FUNCTION;
+      setOnCancel(() => options.onCancel || CONFIG.EMPTY_FUNCTION);
+      setOnConfirm(() => options.onConfirm || CONFIG.EMPTY_FUNCTION);
       setPreventCloseOnConfirm(!!options.preventCloseOnConfirm);
     } else {
       setDescription(undefined);
       setCancelButtonText("Cancel");
       setConfirmButtonText("Confirm");
       setHideCancelButton(false);
-      onCancel.current = CONFIG.EMPTY_FUNCTION;
-      onConfirm.current = CONFIG.EMPTY_FUNCTION;
+      setOnCancel(() => CONFIG.EMPTY_FUNCTION);
+      setOnConfirm(() => CONFIG.EMPTY_FUNCTION);
       setPreventCloseOnConfirm(false);
     }
   };
@@ -56,8 +57,8 @@ export default function ConfirmationDialogProvider(props: ConfirmationDialogProv
         cancelButtonText,
         confirmButtonText,
         hideCancelButton,
-        onCancel: onCancel.current,
-        onConfirm: onConfirm.current,
+        onCancel,
+        onConfirm,
         preventCloseOnConfirm,
       }}
       {...props}

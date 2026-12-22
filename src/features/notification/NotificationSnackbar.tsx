@@ -6,21 +6,15 @@ import CloseIcon from "@mui/icons-material/Close";
 import Alert from "@mui/material/Alert";
 import IconButton from "@mui/material/IconButton";
 import Snackbar from "@mui/material/Snackbar";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 function NotificationSnackbar() {
   const dispatch = useAppDispatch();
   const currentNotification = useAppSelector(notificationSelectors.currentNotification);
 
-  const [open, setOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (currentNotification) {
-      setOpen(true);
-    } else {
-      setOpen(false);
-    }
-  }, [currentNotification]);
+  // id of the notification the user closed; any new notification is open until closed
+  const [closedNotificationId, setClosedNotificationId] = useState<React.Key>();
+  const open = !!currentNotification && currentNotification.id !== closedNotificationId;
 
   const handleClose = (event: React.SyntheticEvent | Event, reason?: string) => {
     if (reason === "clickaway") {
@@ -29,7 +23,7 @@ function NotificationSnackbar() {
     if (reason === "closebutton") {
       dispatch(nextNotification());
     }
-    setOpen(false);
+    setClosedNotificationId(currentNotification?.id);
   };
 
   const handleClickCloseButton = (event: React.SyntheticEvent | Event) => handleClose(event, "closebutton");
