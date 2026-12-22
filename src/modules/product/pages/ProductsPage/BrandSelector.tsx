@@ -8,7 +8,7 @@ import Box from "@mui/material/Box";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import InputBase from "@mui/material/InputBase";
-import { ActionDispatch, ChangeEventHandler, useMemo, useState } from "react";
+import { ActionDispatch, ChangeEventHandler, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { List, RowComponentProps } from "react-window";
 import { ProductsReducerAction, ProductsReducerState } from "./useProductsReducer";
@@ -64,12 +64,11 @@ function BrandSelector({
 }: BrandSelectorProps) {
   const { t } = useTranslation("product");
   const brands = useAppSelector(brandSelectors.haveActiveProducts);
-  const brandIdSet = useMemo<Set<number>>(() => new Set<number>(productsState.brandIds), [productsState.brandIds]);
+  const brandIdSet = new Set<number>(productsState.brandIds);
   const [searchText, setSearchText] = useState<string>("");
-  const memorizedBrands = useMemo(
-    () => searchText ? brands.filter((b) => b.name.toLowerCase().includes(searchText.toLowerCase())) : brands,
-    [brands, searchText]
-  );
+  const filteredBrands = searchText
+    ? brands.filter((b) => b.name.toLowerCase().includes(searchText.toLowerCase()))
+    : brands;
 
   // get brands if not already fetched
   useGetBrandsHaveActiveProductQuery();
@@ -120,10 +119,10 @@ function BrandSelector({
           height: 400,
         }}
         rowComponent={RowComponent}
-        rowCount={memorizedBrands.length}
+        rowCount={filteredBrands.length}
         rowHeight={38}// get value from browser debug mode
         rowProps={{
-          brands: memorizedBrands,
+          brands: filteredBrands,
           brandIdSet,
           onBrandToggle: handleToggleBrand,
         }}

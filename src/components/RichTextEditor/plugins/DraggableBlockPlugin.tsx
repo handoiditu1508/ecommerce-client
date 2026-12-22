@@ -14,7 +14,7 @@ import {
   $isTextNode,
   NodeKey,
 } from "lexical";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import SupportActionMenu, { SupportAction } from "@/components/SupportActionMenu";
 import { insertImage } from "./ImagesPlugin";
@@ -47,7 +47,7 @@ function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement | null; 
   const targetNodeKeyRef = useRef<NodeKey | null>(null);
   const options = useComponentPickerOptions(editor, hiddenImageInputRef);
 
-  const openMenu = useCallback((anchor: HTMLElement, withInsertBefore: boolean) => {
+  const openMenu = (anchor: HTMLElement, withInsertBefore: boolean) => {
     if (!draggableElement) return;
 
     editor.read("latest", () => {
@@ -57,7 +57,7 @@ function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement | null; 
 
     setInsertBefore(withInsertBefore);
     setMenuAnchor(anchor);
-  }, [draggableElement, editor]);
+  };
 
   // Mirrors the playground's own approach: create an empty paragraph next to the target block,
   // move selection into it, then run the option's normal onSelect (which, like the slash menu,
@@ -68,7 +68,7 @@ function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement | null; 
   // inline - so a single wrapping update here would run the empty-placeholder cleanup before
   // onSelect's queued mutation ever executes, deleting the (still-empty) placeholder out from under
   // it and leaving selection to fall back onto the original target node instead.
-  const selectOption = useCallback((option: ComponentPickerOption) => {
+  const selectOption = (option: ComponentPickerOption) => {
     setMenuAnchor(null);
     const nodeKey = targetNodeKeyRef.current;
     if (!nodeKey) return;
@@ -101,14 +101,14 @@ function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement | null; 
         if (isEmptyPlaceholder) latestPlaceholder.remove();
       }
     });
-  }, [editor, insertBefore]);
+  };
 
-  const menuItems = useMemo<SupportAction[]>(() => options.map((option) => ({
+  const menuItems: SupportAction[] = options.map((option) => ({
     key: option.key,
     label: option.title,
     idleIcon: option.icon,
     actionHandler: () => selectOption(option),
-  })), [options, selectOption]);
+  }));
 
   if (!anchorElem) return null;
 

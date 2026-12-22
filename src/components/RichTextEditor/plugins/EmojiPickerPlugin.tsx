@@ -6,7 +6,7 @@ import Paper from "@mui/material/Paper";
 import Popper from "@mui/material/Popper";
 import Typography from "@mui/material/Typography";
 import { $createTextNode } from "lexical";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { EMOJI_LIST } from "../emojiList";
 
 class EmojiOption extends MenuOption {
@@ -33,15 +33,13 @@ function EmojiPickerPlugin() {
   const [query, setQuery] = useState<string | null>(null);
   const checkForTriggerMatch = useBasicTypeaheadTriggerMatch(":", { minLength: 1 });
 
-  const options = useMemo(() => {
-    if (!query) return ALL_OPTIONS.slice(0, 10);
-
-    const lowerQuery = query.toLowerCase();
-
-    return ALL_OPTIONS.filter(
+  const lowerQuery = query?.toLowerCase();
+  const matchedOptions = lowerQuery
+    ? ALL_OPTIONS.filter(
       (option) => option.title.includes(lowerQuery) || option.keywords.some((keyword) => keyword.includes(lowerQuery)),
-    ).slice(0, 10);
-  }, [query]);
+    )
+    : ALL_OPTIONS;
+  const options = matchedOptions.slice(0, 10);
 
   return (
     <LexicalTypeaheadMenuPlugin<EmojiOption>

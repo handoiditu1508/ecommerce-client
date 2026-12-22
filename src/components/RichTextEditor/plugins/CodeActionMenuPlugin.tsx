@@ -6,7 +6,7 @@ import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { $getNearestNodeFromDOMNode, isHTMLElement } from "lexical";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -49,7 +49,7 @@ function CodeActionMenu({ anchorElem }: { anchorElem: HTMLElement; }) {
     });
   }, [editor, codeElement]);
 
-  const copyCode = useCallback(() => {
+  const copyCode = () => {
     if (!codeElement) return;
     editor.read("latest", () => {
       const node = $getNearestNodeFromDOMNode(codeElement);
@@ -59,7 +59,7 @@ function CodeActionMenu({ anchorElem }: { anchorElem: HTMLElement; }) {
         setTimeout(() => setCopied(false), 1500);
       });
     });
-  }, [codeElement, editor]);
+  };
 
   if (!codeElement) return null;
 

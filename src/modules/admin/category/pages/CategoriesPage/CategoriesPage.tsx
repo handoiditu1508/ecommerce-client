@@ -13,7 +13,7 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { DataGrid } from "@mui/x-data-grid/DataGrid";
 import { GridColDef, GridPaginationModel, GridSortModel } from "@mui/x-data-grid/models";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -35,13 +35,10 @@ function CategoriesPage() {
     sortOrder: activeSort?.sort,
   });
   const countResult = useCountCategoriesQuery(filters);
-  const categories = useMemo(() => categoriesResult.data ?? [], [categoriesResult.data]);
-  const categoryById = useMemo(
-    () => new Map(categories.map((category) => [category.id, category.name])),
-    [categories]
-  );
+  const categories = categoriesResult.data ?? [];
+  const categoryById = new Map(categories.map((category) => [category.id, category.name]));
 
-  const columns = useMemo<GridColDef<CategoryView>[]>(() => [
+  const columns: GridColDef<CategoryView>[] = [
     {
       field: "iconPath",
       headerName: t("icon"),
@@ -89,7 +86,7 @@ function CategoriesPage() {
         </Tooltip>
       ),
     },
-  ], [categoryById, navigate, t]);
+  ];
 
   const handleFilter = (data: CountCategoriesQuery) => {
     setFilters(data);

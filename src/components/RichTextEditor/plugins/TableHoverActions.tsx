@@ -12,7 +12,7 @@ import AddIcon from "@mui/icons-material/Add";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import { $getNearestNodeFromDOMNode, isHTMLElement, registerEventListener, registerEventListeners } from "lexical";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -29,7 +29,7 @@ function TableHoverActions() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hoveredTable, setHoveredTable] = useState<HTMLElement | null>(null);
 
-  const getLastCell = useCallback((): TableCellNode | null => {
+  const getLastCell = (): TableCellNode | null => {
     let lastCell: TableCellNode | null = null;
     if (!hoveredTable) return null;
 
@@ -46,17 +46,17 @@ function TableHoverActions() {
     });
 
     return lastCell;
-  }, [editor, hoveredTable]);
+  };
 
-  const addRow = useCallback(() => {
+  const addRow = () => {
     const cell = getLastCell();
     if (cell) editor.update(() => $insertTableRowAtNode(cell, true));
-  }, [editor, getLastCell]);
+  };
 
-  const addColumn = useCallback(() => {
+  const addColumn = () => {
     const cell = getLastCell();
     if (cell) editor.update(() => $insertTableColumnAtNode(cell, true));
-  }, [editor, getLastCell]);
+  };
 
   useEffect(() => {
     const onPointerMove = (event: PointerEvent) => {

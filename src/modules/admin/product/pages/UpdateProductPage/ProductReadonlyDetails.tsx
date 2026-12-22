@@ -6,7 +6,6 @@ import { brandSelectors } from "@/redux/slices/brandSlice";
 import PercentIcon from "@mui/icons-material/Percent";
 import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
-import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -56,7 +55,7 @@ function ProductReadonlyDetails({ product }: ProductReadonlyDetailsProps) {
   const { t } = useTranslation("admin-product");
   useGetAllBrandsQuery();
   const brand = useAppSelector(brandSelectors.byId(product.brandId ?? 0));
-  const formValues = useMemo<ProductDetailsForm>(() => ({
+  const formValues: ProductDetailsForm = {
     discountPrice: product.discountPrice,
     discountPercentage: product.discountPercentage,
     createdDate: product.createdDate,
@@ -66,7 +65,7 @@ function ProductReadonlyDetails({ product }: ProductReadonlyDetailsProps) {
     isDeleted: product.isDeleted,
     deletedDate: product.deletedDate,
     brandName: brand?.name,
-  }), [brand?.name, product]);
+  };
   const formContext = useForm<ProductDetailsForm>({ values: formValues });
 
   return (

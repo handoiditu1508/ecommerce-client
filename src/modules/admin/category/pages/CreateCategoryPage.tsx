@@ -1,5 +1,4 @@
 import DynamicForm, { DynamicFormModel } from "@/components/DynamicForm";
-import { DynamicInputOption } from "@/components/DynamicForm/models";
 import CONFIG from "@/configs";
 import useAppDispatch from "@/hooks/useAppDispatch";
 import useAppSelector from "@/hooks/useAppSelector";
@@ -10,7 +9,6 @@ import { categorySelectors } from "@/redux/slices/categorySlice";
 import { pushNotification } from "@/redux/slices/notificationSlice";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -47,10 +45,7 @@ function CreateCategoryPage() {
   const { t } = useTranslation(["admin-category", "translation", "admin"]);
   useGetCategoryTreesQuery();
   const categories = useAppSelector(categorySelectors.tree);
-  const categoryOptions = useMemo<DynamicInputOption<CreateCategoryCommand, "parentId">[]>(
-    () => categoriesToDynamicInputOptions<CreateCategoryCommand, "parentId">(categories),
-    [categories]
-  );
+  const categoryOptions = categoriesToDynamicInputOptions<CreateCategoryCommand, "parentId">(categories);
   const [createCategory, result] = useCreateCategoryMutation();
   const formContext = useForm<CreateCategoryCommand>({
     defaultValues: {

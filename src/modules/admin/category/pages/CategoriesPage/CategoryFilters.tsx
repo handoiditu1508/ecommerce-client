@@ -2,7 +2,6 @@ import { DynamicFormModel, DynamicGridForm } from "@/components/DynamicForm";
 import { DynamicInputOption } from "@/components/DynamicForm/models";
 import { CountCategoriesQuery } from "@/models/apis/category/getCategories";
 import { CategoryView } from "@/models/entities/Category";
-import { useMemo } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -23,9 +22,8 @@ const model: DynamicFormModel<CountCategoriesQuery> = {
 
 function CategoryFilters({ categories, formContext, onSubmit }: CategoryFiltersProps) {
   useTranslation("admin-category");
-  const categoryOptions = useMemo<DynamicInputOption<CountCategoriesQuery, "parentId">[]>(
-    () => categories.map((category) => ({ key: category.id, label: category.name, value: category.id })),
-    [categories]
+  const categoryOptions: DynamicInputOption<CountCategoriesQuery, "parentId">[] = categories.map(
+    (category) => ({ key: category.id, label: category.name, value: category.id }),
   );
 
   return (

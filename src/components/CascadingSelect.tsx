@@ -11,7 +11,7 @@ import ListSubheader from "@mui/material/ListSubheader";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Tooltip from "@mui/material/Tooltip";
-import React, { useId, useMemo, useState } from "react";
+import React, { useId, useState } from "react";
 
 type CascadingSelectProps<T, V extends string | number> = {
   items: T[];
@@ -47,11 +47,8 @@ function CascadingSelect<T, V extends string | number>({
 }: CascadingSelectProps<T, V>) {
   const labelId = useId();
   const [parentPath, setParentPath] = useState<T[]>([]);
-  const allItems = useMemo(() => {
-    const flatten = (items: T[]): T[] => items.flatMap((item) => [item, ...flatten(selectChildren(item))]);
-
-    return flatten(items);
-  }, [items, selectChildren]);
+  const flatten = (list: T[]): T[] => list.flatMap((item) => [item, ...flatten(selectChildren(item))]);
+  const allItems: T[] = flatten(items);
   const currentParent: T | undefined = parentPath[parentPath.length - 1];
   const options: T[] = currentParent ? selectChildren(currentParent) : items;
   const selectedItems: T[] = Array.isArray(value)

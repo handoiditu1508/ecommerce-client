@@ -29,7 +29,7 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs, { Dayjs } from "dayjs";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Controller, FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import CascadingSelect from "../CascadingSelect";
@@ -129,9 +129,8 @@ function DynamicInput<T extends FieldValues, K extends Path<T>>({
   const theme = useTheme();
   const [showPassword, setShowPassword] = useState(false);
   const selectOptions = model.inputType === "select" ? options || model.options : undefined;
-  const selectOptionsMap = useMemo<Map<unknown, DynamicInputOption<T, K>>>(
-    () => new Map(selectOptions?.map((option) => [option.value, option] as const) ?? []),
-    [selectOptions],
+  const selectOptionsMap = new Map<unknown, DynamicInputOption<T, K>>(
+    selectOptions?.map((option) => [option.value, option] as const) ?? [],
   );
   const data = formContext.watch();
 

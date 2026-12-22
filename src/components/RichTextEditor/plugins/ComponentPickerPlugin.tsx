@@ -174,16 +174,13 @@ function ComponentPickerPlugin() {
   const checkForTriggerMatch = useBasicTypeaheadTriggerMatch("/", { minLength: 0 });
   const allOptions = useComponentPickerOptions(editor, hiddenImageInputRef);
 
-  const options = useMemo(() => {
-    if (!query) return allOptions;
-
-    const lowerQuery = query.toLowerCase();
-
-    return allOptions.filter(
+  const lowerQuery = query?.toLowerCase();
+  const options = lowerQuery
+    ? allOptions.filter(
       (option) => option.title.toLowerCase().includes(lowerQuery)
         || option.keywords.some((keyword) => keyword.includes(lowerQuery)),
-    );
-  }, [allOptions, query]);
+    )
+    : allOptions;
 
   return (
     <>

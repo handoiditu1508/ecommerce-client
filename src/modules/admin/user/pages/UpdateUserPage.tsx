@@ -11,7 +11,6 @@ import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -77,9 +76,9 @@ function UpdateUserPage() {
   const { t } = useTranslation(["admin-user", "auth", "admin"]);
   const userResult = useGetUserQuery(id, { skip: !Number.isInteger(id) });
   const [updateUser, updateResult] = useUpdateUserMutation();
-  const formValues = useMemo<UpdateUserForm | undefined>(() => userResult.data
+  const formValues: UpdateUserForm | undefined = userResult.data
     ? { ...userResult.data, email: userResult.data.email ?? "" }
-    : undefined, [userResult.data]);
+    : undefined;
   const formContext = useForm<UpdateUserForm>({ values: formValues });
 
   if (!Number.isInteger(id)) return <Alert severity="error">{t("invalid_user_id")}</Alert>;
