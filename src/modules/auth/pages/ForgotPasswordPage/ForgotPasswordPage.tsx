@@ -1,5 +1,5 @@
 import Suspense from "@/components/Suspense";
-import React, { MouseEventHandler, useEffect, useState } from "react";
+import React, { MouseEventHandler, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import SendEmailModal from "./SendEmailModal";
 import useForgotPasswordReducer from "./useForgotPasswordReducer";
@@ -26,7 +26,9 @@ function ForgotPasswordPage() {
   const [forgotPasswordState, forgotPasswordDispatch] = useForgotPasswordReducer();
 
   // handle when user click the link in email and redirect to step 3
-  useEffect(() => {
+  const [handledSearchParams, setHandledSearchParams] = useState<URLSearchParams>();
+  if (handledSearchParams !== searchParams) {
+    setHandledSearchParams(searchParams);
     const userId = parseInt(searchParams.get("userId")!);
     const token = searchParams.get("token");
     if (token && !isNaN(userId)) {
@@ -41,8 +43,7 @@ function ForgotPasswordPage() {
 
       setStep(ForgotPasswordStep.ResetPassword);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }
 
   const handleSendUsernameEmailSuccess = () => {
     setStep(ForgotPasswordStep.VerifyToken);

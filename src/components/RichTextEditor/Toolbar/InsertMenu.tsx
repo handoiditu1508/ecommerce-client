@@ -126,7 +126,7 @@ function InsertMenu({ editor, renderImagePicker }: {
   renderImagePicker?: (props: ImagePickerRenderProps) => React.ReactNode;
 }) {
   const { t } = useTranslation();
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonElement, setButtonElement] = useState<HTMLButtonElement | null>(null);
   const hiddenImageInputRef = useRef<HTMLInputElement>(null);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [popover, setPopover] = useState<InsertPopover>(null);
@@ -204,7 +204,7 @@ function InsertMenu({ editor, renderImagePicker }: {
   return (
     <>
       <Tooltip title={t("insert")}>
-        <IconButton ref={buttonRef} size="small" onClick={(event) => setMenuAnchor(event.currentTarget)}>
+        <IconButton ref={setButtonElement} size="small" onClick={(event) => setMenuAnchor(event.currentTarget)}>
           <AddCircleOutlineIcon fontSize="small" />
         </IconButton>
       </Tooltip>
@@ -222,7 +222,7 @@ function InsertMenu({ editor, renderImagePicker }: {
       />
       <Popover
         open={popover === "table"}
-        anchorEl={buttonRef.current}
+        anchorEl={buttonElement}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         onClose={closePopover}
       >
@@ -235,7 +235,7 @@ function InsertMenu({ editor, renderImagePicker }: {
       </Popover>
       <Popover
         open={popover === "embed"}
-        anchorEl={buttonRef.current}
+        anchorEl={buttonElement}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         onClose={closePopover}
       >
@@ -250,7 +250,7 @@ function InsertMenu({ editor, renderImagePicker }: {
       </Popover>
       <Popover
         open={popover === "layout"}
-        anchorEl={buttonRef.current}
+        anchorEl={buttonElement}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         onClose={closePopover}
       >

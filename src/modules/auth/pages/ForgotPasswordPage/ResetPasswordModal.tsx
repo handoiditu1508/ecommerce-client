@@ -61,9 +61,9 @@ function ResetPasswordModal({
     },
     mode: "onChange",
   });
-  const { watch } = formContext;
-  const password = watch("newPassword");
-  const [passwordValidation, setPasswordValidation] = useState<PasswordValidatonResult>(validatePassword(password));
+  const [passwordValidation, setPasswordValidation] = useState<PasswordValidatonResult>(
+    () => validatePassword(formContext.getValues("newPassword")),
+  );
 
   const handleSubmit: SubmitHandler<ResetPasswordInput> = async (data) => {
     const response = await resetPassword(data);

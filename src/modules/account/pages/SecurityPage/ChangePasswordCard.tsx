@@ -11,7 +11,7 @@ import CardActions from "@mui/material/CardActions";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 function ChangePasswordCard() {
@@ -19,7 +19,7 @@ function ChangePasswordCard() {
   const { t } = useTranslation(["account", "translation"]);
   const changePasswordForm = useForm<ChangePasswordCommand>({ defaultValues: { currentPassword: "", newPassword: "" } });
   const [changePassword, changePasswordResult] = useChangePasswordMutation();
-  const newPassword = changePasswordForm.watch("newPassword");
+  const newPassword = useWatch({ control: changePasswordForm.control, name: "newPassword" });
   const passwordValidation = validatePassword(newPassword);
 
   const changePasswordModel: DynamicFormModel<ChangePasswordCommand> = {

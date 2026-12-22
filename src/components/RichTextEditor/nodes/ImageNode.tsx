@@ -164,15 +164,27 @@ function ImageComponent({
 
   // Keep the fields in sync with the live/committed dimensions without clobbering what the user
   // is actively typing into the other one.
-  useEffect(() => setWidthInput(String(effectiveWidth ?? "")), [effectiveWidth]);
-  useEffect(() => setHeightInput(String(effectiveHeight ?? "")), [effectiveHeight]);
+  const [syncedWidth, setSyncedWidth] = useState(effectiveWidth);
+  if (syncedWidth !== effectiveWidth) {
+    setSyncedWidth(effectiveWidth);
+    setWidthInput(String(effectiveWidth ?? ""));
+  }
+  const [syncedHeight, setSyncedHeight] = useState(effectiveHeight);
+  if (syncedHeight !== effectiveHeight) {
+    setSyncedHeight(effectiveHeight);
+    setHeightInput(String(effectiveHeight ?? ""));
+  }
 
   // Once shown (either because a caption already exists, or the user turned it on), the caption
   // field stays visible even if cleared back to empty - matches typical caption UX, and avoids the
   // field vanishing out from under someone still typing.
   const [showCaption, setShowCaption] = useState(!!caption);
   const [captionDraft, setCaptionDraft] = useState(caption ?? "");
-  useEffect(() => setCaptionDraft(caption ?? ""), [caption]);
+  const [syncedCaption, setSyncedCaption] = useState(caption);
+  if (syncedCaption !== caption) {
+    setSyncedCaption(caption);
+    setCaptionDraft(caption ?? "");
+  }
   const commitCaption = () => {
     editor.update(() => {
       const node = $getNodeByKey(nodeKey);

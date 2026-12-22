@@ -37,7 +37,7 @@ function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement | null; 
   const [editor] = useLexicalComposerContext();
   const menuRef = useRef<HTMLDivElement>(null);
   const targetLineRef = useRef<HTMLDivElement>(null);
-  const hiddenImageInputRef = useRef<HTMLInputElement>(null);
+  const [imageInput, setImageInput] = useState<HTMLInputElement | null>(null);
   const [draggableElement, setDraggableElement] = useState<HTMLElement | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [insertBefore, setInsertBefore] = useState(false);
@@ -45,7 +45,7 @@ function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement | null; 
   // moved onto the (portalled, outside `.rte-draggable-block-menu`) popup menu, which the official
   // plugin's own hover tracking sees as "left the block" and clears `draggableElement` for.
   const targetNodeKeyRef = useRef<NodeKey | null>(null);
-  const options = useComponentPickerOptions(editor, hiddenImageInputRef);
+  const options = useComponentPickerOptions(editor, imageInput);
 
   const openMenu = (anchor: HTMLElement, withInsertBefore: boolean) => {
     if (!draggableElement) return;
@@ -115,7 +115,7 @@ function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement | null; 
   return (
     <>
       <input
-        ref={hiddenImageInputRef}
+        ref={setImageInput}
         type="file"
         accept="image/*"
         multiple

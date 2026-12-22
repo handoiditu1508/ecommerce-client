@@ -12,7 +12,7 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { $getNodeByKey, $isTextNode, COMMAND_PRIORITY_EDITOR, createCommand, LexicalEditor, NodeKey } from "lexical";
 import { $dfs } from "@lexical/utils";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -58,24 +58,22 @@ function FindReplacePlugin({ anchorElem }: { anchorElem: HTMLElement | null; }) 
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => editor.registerCommand(TOGGLE_FIND_REPLACE_COMMAND, () => {
-    setVisible((current) => !current);
+    setVisible(!visible);
+    // search the current query again when opening, the content may have changed while closed
+    if (!visible) {
+      const found = findMatches(editor, query);
+      setMatches(found);
+      setCurrentIndex(0);
+    }
 
     return true;
-  }, COMMAND_PRIORITY_EDITOR), [editor]);
+  }, COMMAND_PRIORITY_EDITOR), [editor, query, visible]);
 
-  const refreshMatches = useCallback((nextQuery: string, preferIndex?: number) => {
+  const refreshMatches = (nextQuery: string, preferIndex?: number) => {
     const found = findMatches(editor, nextQuery);
     setMatches(found);
     setCurrentIndex(found.length === 0 ? 0 : Math.min(preferIndex ?? currentIndex, found.length - 1));
-  }, [currentIndex, editor]);
-
-  useEffect(() => {
-    if (visible) refreshMatches(query, 0);
-    // Only re-run when the query or visibility changes - refreshMatches itself changes identity
-    // every render (it closes over currentIndex), which would otherwise re-search on every
-    // navigation too.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, visible]);
+  };
 
   useEffect(() => {
     if (!visible || matches.length === 0) return;
@@ -148,7 +146,10 @@ function FindReplacePlugin({ anchorElem }: { anchorElem: HTMLElement | null; }) 
               placeholder={t("find")}
               value={query}
               sx={{ width: 160 }}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                refreshMatches(event.target.value, 0);
+              }}
               onKeyDown={(event) => {
                 event.stopPropagation();
                 if (event.key === "Enter") {

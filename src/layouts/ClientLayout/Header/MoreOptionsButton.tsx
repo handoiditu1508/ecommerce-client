@@ -13,13 +13,13 @@ import ListSubheader from "@mui/material/ListSubheader";
 import Paper from "@mui/material/Paper";
 import Popper from "@mui/material/Popper";
 import { useTheme } from "@mui/material/styles";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useState } from "react";
 import { Link } from "react-router-dom";
 
 function MoreOptionsButton() {
   const theme = useTheme();
   const categoriesTree = useAppSelector(categorySelectors.tree);
-  const anchorEl = useRef<HTMLButtonElement>({} as HTMLButtonElement);
+  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const id = open ? "more-options-popper" : undefined;
 
@@ -32,7 +32,7 @@ function MoreOptionsButton() {
   return (
     <>
       <ButtonBase
-        ref={anchorEl}
+        ref={setAnchorEl}
         aria-describedby={id}
         sx={{
           display: "flex",
@@ -47,7 +47,7 @@ function MoreOptionsButton() {
       <Popper
         id={id}
         open={open}
-        anchorEl={anchorEl.current}
+        anchorEl={anchorEl}
         transition
         sx={{
           zIndex: theme.zIndex.appBar + 1,

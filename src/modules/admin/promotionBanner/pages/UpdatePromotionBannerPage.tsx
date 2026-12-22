@@ -12,8 +12,8 @@ import Avatar from "@mui/material/Avatar";
 import CircularProgress from "@mui/material/CircularProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useRef } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
@@ -67,24 +67,22 @@ function UpdatePromotionBannerPage() {
   const [updatePromotionBanner, updateResult] = useUpdatePromotionBannerMutation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previousImageSelectionRef = useRef<string | undefined>(undefined);
-  const formValues = useMemo<UpdatePromotionBannerForm | undefined>(() => (
-    promotionBannerResult.data
-      ? {
-        id: promotionBannerResult.data.id,
-        promotionId: promotionBannerResult.data.promotionId,
-        isVisible: promotionBannerResult.data.isVisible,
-        status: promotionBannerResult.data.status,
-        sortOrder: promotionBannerResult.data.sortOrder,
-        imageFile: KEEP_CURRENT_ID,
-        imageFileList: undefined,
-      }
-      : undefined
-  ), [promotionBannerResult.data]);
+  const formValues: UpdatePromotionBannerForm | undefined = promotionBannerResult.data
+    ? {
+      id: promotionBannerResult.data.id,
+      promotionId: promotionBannerResult.data.promotionId,
+      isVisible: promotionBannerResult.data.isVisible,
+      status: promotionBannerResult.data.status,
+      sortOrder: promotionBannerResult.data.sortOrder,
+      imageFile: KEEP_CURRENT_ID,
+      imageFileList: undefined,
+    }
+    : undefined;
   const formContext = useForm<UpdatePromotionBannerForm>({ values: formValues });
   const promotionBanner = promotionBannerResult.data;
-  const imageSelection = formContext.watch("imageFile");
+  const imageSelection = useWatch({ control: formContext.control, name: "imageFile" });
 
-  const setFileInputRef = useCallback((fileInput: HTMLInputElement | null) => {
+  const setFileInputRef = (fileInput: HTMLInputElement | null) => {
     fileInputRef.current = fileInput;
 
     const handleFileSelectionCancel = () => {
@@ -96,7 +94,7 @@ function UpdatePromotionBannerPage() {
       fileInput?.removeEventListener("cancel", handleFileSelectionCancel);
       if (fileInputRef.current === fileInput) fileInputRef.current = null;
     };
-  }, [formContext]);
+  };
 
   // Open the file picker when the upload option is selected.
   useEffect(() => {

@@ -2,7 +2,7 @@ import CONFIG from "@/configs";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grid, { GridProps } from "@mui/material/Grid";
-import { FieldValues } from "react-hook-form";
+import { FieldValues, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { DynamicFormProps } from "./DynamicForm";
 import DynamicInput from "./DynamicInput";
@@ -34,7 +34,8 @@ function DynamicGridForm<T extends FieldValues>({
   ...props
 }: DynamicGridFormProps<T>) {
   const { t } = useTranslation();
-  const data = formContext.watch();
+  // subscribe this component itself, a compiled parent won't re-render it on every form change
+  const data = useWatch({ control: formContext.control }) as T;
 
   const renderInputs = (inputs: DynamicFormProps<T>["model"]["inputs"]) => (
     <Grid container {...gridProps}>

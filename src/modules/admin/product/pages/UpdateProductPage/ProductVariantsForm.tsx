@@ -20,7 +20,7 @@ import Avatar from "@mui/material/Avatar";
 import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Path, useForm } from "react-hook-form";
+import { Path, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { NIL as NIL_UUID } from "uuid";
 import QuantityChangeDialog, { QuantityChangeDialogState, QuantityChangeType } from "./QuantityChangeDialog";
@@ -178,7 +178,7 @@ function ProductVariantsForm({ product }: ProductVariantsFormProps) {
   // Let server refreshes reset the form through React Hook Form's reactive values option.
   const formContext = useForm<ProductVariantsFormModel>({ values });
   // Watch the array so thumbnail options and hidden file inputs follow dynamic add/remove operations.
-  const variants = formContext.watch("productVariants");
+  const variants = useWatch({ control: formContext.control, name: "productVariants" });
   // React Hook Form can preserve the array reference when only a nested thumbnail selection changes.
   const thumbnailSelectionKey = JSON.stringify(
     variants.map(({ id, thumbnailId }) => [id, thumbnailId]),

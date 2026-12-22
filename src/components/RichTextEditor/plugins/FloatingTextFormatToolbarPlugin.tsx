@@ -40,6 +40,12 @@ function FloatingTextFormatToolbarPlugin({ anchorElem }: { anchorElem: HTMLEleme
   const [isLink, setIsLink] = useState(false);
   const [visible, setVisible] = useState(false);
   const [position, setPosition] = useState<Position | null>(null);
+  // forget the last position once hidden, so the toolbar stays transparent until re-measured
+  const [prevVisible, setPrevVisible] = useState(visible);
+  if (prevVisible !== visible) {
+    setPrevVisible(visible);
+    if (!visible) setPosition(null);
+  }
 
   useEffect(() => {
     const update = () => {
@@ -84,11 +90,7 @@ function FloatingTextFormatToolbarPlugin({ anchorElem }: { anchorElem: HTMLEleme
   }, [editor]);
 
   useLayoutEffect(() => {
-    if (!visible || !anchorElem) {
-      setPosition(null);
-
-      return;
-    }
+    if (!visible || !anchorElem) return;
     const popup = popupRef.current;
     const domSelection = window.getSelection();
     if (!popup || !domSelection || domSelection.rangeCount === 0) return;

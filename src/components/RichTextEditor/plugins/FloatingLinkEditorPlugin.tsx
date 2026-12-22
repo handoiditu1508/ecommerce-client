@@ -55,24 +55,23 @@ function FloatingLinkEditorPlugin({ anchorElem }: { anchorElem: HTMLElement | nu
     );
   }, [editor]);
 
-  useEffect(() => {
+  const [prevLinkUrl, setPrevLinkUrl] = useState<string | null>(linkUrl);
+  if (prevLinkUrl !== linkUrl) {
+    setPrevLinkUrl(linkUrl);
     if (linkUrl === null) {
       setEditing(false);
-
-      return;
+      // stay transparent until re-measured next time the popup shows
+      setPosition(null);
+    } else {
+      setUrlDraft(linkUrl);
+      // A link just inserted with no URL yet (see LinkControl.tsx) should open straight into edit
+      // mode - there's nothing useful to show/open/remove until the user types something.
+      if (linkUrl === "") setEditing(true);
     }
-    setUrlDraft(linkUrl);
-    // A link just inserted with no URL yet (see LinkControl.tsx) should open straight into edit
-    // mode - there's nothing useful to show/open/remove until the user types something.
-    if (linkUrl === "") setEditing(true);
-  }, [linkUrl]);
+  }
 
   useLayoutEffect(() => {
-    if (linkUrl === null || !anchorElem) {
-      setPosition(null);
-
-      return;
-    }
+    if (linkUrl === null || !anchorElem) return;
     const popup = popupRef.current;
     const domSelection = window.getSelection();
     if (!popup || !domSelection || domSelection.rangeCount === 0) return;

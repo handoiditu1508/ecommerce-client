@@ -59,7 +59,7 @@ function TableCellResizer({ editor }: { editor: LexicalEditor; }) {
 
   const targetRef = useRef<HTMLElement | null>(null);
   const resizerRef = useRef<HTMLDivElement | null>(null);
-  const tableRectRef = useRef<DOMRect | null>(null);
+  const [tableRect, setTableRect] = useState<DOMRect | null>(null);
   const [hasTable, setHasTable] = useState(false);
 
   const pointerStartPosRef = useRef<PointerPosition | null>(null);
@@ -77,7 +77,7 @@ function TableCellResizer({ editor }: { editor: LexicalEditor; }) {
     setDraggingDirection(null);
     setHoveredDirection(null);
     pointerStartPosRef.current = null;
-    tableRectRef.current = null;
+    setTableRect(null);
   }, []);
 
   useEffect(() => {
@@ -130,7 +130,7 @@ function TableCellResizer({ editor }: { editor: LexicalEditor; }) {
             if (!tableElement) return;
 
             targetRef.current = target;
-            tableRectRef.current = tableElement.getBoundingClientRect();
+            setTableRect(tableElement.getBoundingClientRect());
             setActiveCell(cell);
           });
         } else if (cell == null) {
@@ -270,8 +270,6 @@ function TableCellResizer({ editor }: { editor: LexicalEditor; }) {
       },
     };
 
-    const tableRect = tableRectRef.current;
-
     if (draggingDirection && pointerCurrentPos && tableRect) {
       const active = styles[draggingDirection];
       if (draggingDirection === "bottom") {
@@ -293,7 +291,7 @@ function TableCellResizer({ editor }: { editor: LexicalEditor; }) {
     }
 
     return styles;
-  }, [activeCell, draggingDirection, hoveredDirection, pointerCurrentPos, activeColor]);
+  }, [activeCell, draggingDirection, hoveredDirection, pointerCurrentPos, activeColor, tableRect]);
 
   const resizerStyles = getResizers();
 

@@ -25,7 +25,7 @@ import FormLabel from "@mui/material/FormLabel";
 import Stack from "@mui/material/Stack";
 import { styled } from "@mui/material/styles";
 import { $nodesOfType, LexicalEditor } from "lexical";
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import i18n from "@/i18n";
 import { getSharedContentStyles } from "./contentStyles";
 import { generateHtml, hydrateFromHtml } from "./htmlContent";
@@ -193,8 +193,12 @@ function EditorBridge({
   const [editor] = useLexicalComposerContext();
   const lastEmittedHtmlRef = useRef(value);
   const onValueChangeRef = useRef(onValueChange);
-  onValueChangeRef.current = onValueChange;
-  editorRef.current = editor;
+  useLayoutEffect(() => {
+    onValueChangeRef.current = onValueChange;
+  });
+  useLayoutEffect(() => {
+    editorRef.current = editor;
+  }, [editor, editorRef]);
 
   useEffect(() => editor.registerUpdateListener(({ tags }) => {
     if (tags.has("programmatic-update")) return;

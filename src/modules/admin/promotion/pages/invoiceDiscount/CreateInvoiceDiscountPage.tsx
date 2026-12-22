@@ -7,7 +7,7 @@ import { pushNotification } from "@/redux/slices/notificationSlice";
 import PercentIcon from "@mui/icons-material/Percent";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -62,7 +62,7 @@ function CreateInvoiceDiscountPage() {
       isPercentage: false,
     },
   });
-  const isPercentage = formContext.watch("isPercentage");
+  const isPercentage = useWatch({ control: formContext.control, name: "isPercentage" });
 
   const handleSubmit = async (data: CreateInvoiceDiscountCommand) => {
     try {

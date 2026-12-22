@@ -1,6 +1,6 @@
 import CONFIG from "@/configs";
 import Box from "@mui/material/Box";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 type GoogleSignInButtonProps = {
@@ -38,7 +38,9 @@ function GoogleSignInButton({ onCredential, disabled = false, size = "large", te
   const { i18n } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const onCredentialRef = useRef(onCredential);
-  onCredentialRef.current = onCredential;
+  useLayoutEffect(() => {
+    onCredentialRef.current = onCredential;
+  });
 
   useEffect(() => {
     let cancelled = false;

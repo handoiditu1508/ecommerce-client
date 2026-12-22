@@ -10,7 +10,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export type QuantityChangeType = "increase" | "decrease";
@@ -43,9 +43,12 @@ function QuantityChangeDialog({ productId, quantityChange, onClose }: QuantityCh
   const isFutureQuantityValid = futureQuantity === undefined || futureQuantity >= 0;
   const isQuantityChangeValid = isQuantityChangeAmountValid && isFutureQuantityValid;
 
-  useEffect(() => {
+  // clear the amount whenever the dialog is opened for another change
+  const [prevQuantityChange, setPrevQuantityChange] = useState(quantityChange);
+  if (prevQuantityChange !== quantityChange) {
+    setPrevQuantityChange(quantityChange);
     setQuantityChangeAmount("");
-  }, [quantityChange]);
+  }
 
   const handleClose = () => {
     if (!addProductQuantityResult.isLoading) onClose();

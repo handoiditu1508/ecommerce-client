@@ -30,7 +30,7 @@ import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs, { Dayjs } from "dayjs";
 import React, { useState } from "react";
-import { Controller, FieldValues, Path, UseFormReturn } from "react-hook-form";
+import { Controller, FieldValues, Path, UseFormReturn, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import CascadingSelect from "../CascadingSelect";
 import ColorInput from "../ColorInput";
@@ -132,7 +132,8 @@ function DynamicInput<T extends FieldValues, K extends Path<T>>({
   const selectOptionsMap = new Map<unknown, DynamicInputOption<T, K>>(
     selectOptions?.map((option) => [option.value, option] as const) ?? [],
   );
-  const data = formContext.watch();
+  // subscribe this component itself, a compiled parent won't re-render it on every form change
+  const data = useWatch({ control: formContext.control }) as T;
 
   const hiddenProp = hidden ?? model.hidden;
   let finalHidden: boolean | undefined = typeof hiddenProp === "function" ? hiddenProp(data) : hiddenProp;

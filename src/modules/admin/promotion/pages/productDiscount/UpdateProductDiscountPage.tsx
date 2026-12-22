@@ -17,7 +17,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
@@ -94,9 +94,9 @@ function UpdateProductDiscountPage() {
     [knownProductsResult.data],
   );
   const formContext = useForm<UpdateProductDiscountForm>({ values: productDiscountResult.data });
-  const productIds = formContext.watch("productIds");
-  const excludedProductIds = formContext.watch("excludedProductIds");
-  const isPercentage = formContext.watch("isPercentage");
+  const productIds = useWatch({ control: formContext.control, name: "productIds" });
+  const excludedProductIds = useWatch({ control: formContext.control, name: "excludedProductIds" });
+  const isPercentage = useWatch({ control: formContext.control, name: "isPercentage" });
   const productOptions = useProductSearchOptions<UpdateProductDiscountForm, "productIds">(excludedProductIds, knownProducts);
   const excludedProductOptions = useProductSearchOptions<UpdateProductDiscountForm, "excludedProductIds">(productIds, knownProducts);
 

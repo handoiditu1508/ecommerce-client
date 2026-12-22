@@ -175,13 +175,15 @@ function FileInput({
   // 1st selected file of an uncontrolled input; a controlled input reads it from `files`
   const [uncontrolledFile, setUncontrolledFile] = useState<File>();
   const [inputValue, setInputValue] = useState<string>("");
-  const [previewUrl, setPreviewUrl] = useState<string>();
+  // image preview as a data URL, tagged with the file it was read from so a stale preview is never shown
+  const [preview, setPreview] = useState<{ file: File; url: string; }>();
   const dragInnerCounter = useRef<number>(0);
   const hiddenFileInputRef = useRef<HTMLInputElement>(null);
   const handleInputRef = useForkRef(hiddenFileInputRef, inputProps?.ref);
 
   const currentFile: File | undefined = files ? files[0] : uncontrolledFile;
   const status: FileInputStatus = interaction !== "idle" ? interaction : currentFile ? "uploaded" : "idle";
+  const previewUrl = preview && preview.file === currentFile ? preview.url : undefined;
 
   useEffect(() => {
     if (files && hiddenFileInputRef.current) {
@@ -190,22 +192,15 @@ function FileInput({
   }, [files]);
 
   useEffect(() => {
-    if (!currentFile?.type.startsWith("image/")) {
-      setPreviewUrl(undefined);
+    if (!currentFile?.type.startsWith("image/")) return;
 
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(currentFile);
-    setPreviewUrl(objectUrl);
-
-    return () => {
-      // Defer revocation past the next paint: this cleanup can fire in the same
-      // effect pass that schedules the re-render removing the <img>, before that
-      // re-render has actually painted, so revoking synchronously here can pull
-      // the URL out from under an <img> the browser is still displaying.
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setPreview({ file: currentFile, url: reader.result });
     };
+    reader.readAsDataURL(currentFile);
+
+    return () => reader.abort();
   }, [currentFile]);
 
   const setUncontrolledFiles = (fileList: FileList | File[]) => {

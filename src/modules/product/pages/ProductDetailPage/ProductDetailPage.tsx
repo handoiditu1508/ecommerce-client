@@ -15,7 +15,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import "swiper/css";
@@ -68,11 +68,10 @@ function ProductDetailPage() {
     }
   };
 
-  useEffect(() => {
-    if (mdAndUp) {
-      setAttributeDialogOpen(false);
-    }
-  }, [mdAndUp]);
+  // the attribute dialog is only for small screens, close it once the screen grows
+  if (mdAndUp && attributeDialogOpen) {
+    setAttributeDialogOpen(false);
+  }
 
   const ProductTitle = <Typography variant="h3">{product ? product.name : <Skeleton variant="text" width="80%" />}</Typography>;
 

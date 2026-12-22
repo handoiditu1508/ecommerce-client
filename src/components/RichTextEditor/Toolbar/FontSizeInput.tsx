@@ -4,7 +4,7 @@ import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const MIN_FONT_SIZE = 8;
@@ -42,8 +42,12 @@ function clamp(value: number): number {
 function FontSizeInput({ value, onChange }: { value: string | null; onChange: (value: string) => void; }) {
   const { t } = useTranslation();
   const [inputValue, setInputValue] = useState(value ? value.replace("px", "") : "");
-
-  useEffect(() => setInputValue(value ? value.replace("px", "") : ""), [value]);
+  // reset the draft whenever the selection's font size changes
+  const [prevValue, setPrevValue] = useState(value);
+  if (prevValue !== value) {
+    setPrevValue(value);
+    setInputValue(value ? value.replace("px", "") : "");
+  }
 
   const commit = (raw: string) => {
     if (raw === "") {

@@ -9,7 +9,7 @@ import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
@@ -63,7 +63,7 @@ function UpdateInvoiceDiscountPage() {
   const invoiceDiscountResult = useGetInvoiceDiscountQuery({ invoiceDiscountId: id }, { skip: !Number.isInteger(id) });
   const [updateInvoiceDiscount, updateResult] = useUpdateInvoiceDiscountMutation();
   const formContext = useForm<UpdateInvoiceDiscountForm>({ values: invoiceDiscountResult.data });
-  const isPercentage = formContext.watch("isPercentage");
+  const isPercentage = useWatch({ control: formContext.control, name: "isPercentage" });
 
   if (!Number.isInteger(id)) return <Alert severity="error">{t("invalid_invoice_discount_id")}</Alert>;
   if (invoiceDiscountResult.isLoading) return <CircularProgress />;

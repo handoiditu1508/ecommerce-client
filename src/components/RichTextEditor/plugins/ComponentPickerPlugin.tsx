@@ -35,7 +35,7 @@ import {
   FORMAT_ELEMENT_COMMAND,
   LexicalEditor,
 } from "lexical";
-import { RefObject, useCallback, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ALIGNMENTS } from "../Toolbar/formatOptions";
 import { INSERT_COLLAPSIBLE_COMMAND } from "./CollapsiblePlugin";
@@ -66,20 +66,20 @@ export class ComponentPickerOption extends MenuOption {
 // polls/equations/etc.).
 export function useComponentPickerOptions(
   editor: LexicalEditor,
-  hiddenImageInputRef: RefObject<HTMLInputElement | null>,
+  imageInput: HTMLInputElement | null,
 ): ComponentPickerOption[] {
   const { t } = useTranslation();
 
-  const setBlock = useCallback((createNode: () => ElementNode) => {
+  const setBlock = (createNode: () => ElementNode) => {
     editor.update(() => {
       const selection = $getSelection();
       if ($isRangeSelection(selection)) $setBlocksType(selection, createNode);
     });
-  }, [editor]);
+  };
 
-  const insertHeading = useCallback((tag: HeadingTagType) => setBlock(() => $createHeadingNode(tag)), [setBlock]);
+  const insertHeading = (tag: HeadingTagType) => setBlock(() => $createHeadingNode(tag));
 
-  return useMemo<ComponentPickerOption[]>(() => [
+  return [
     new ComponentPickerOption(t("paragraph"), {
       icon: <NotesIcon fontSize="small" />,
       onSelect: () => setBlock(() => $createParagraphNode()),
@@ -146,7 +146,7 @@ export function useComponentPickerOptions(
     new ComponentPickerOption(t("insert_image"), {
       icon: <ImageIcon fontSize="small" />,
       keywords: ["picture", "photo"],
-      onSelect: () => hiddenImageInputRef.current?.click(),
+      onSelect: () => imageInput?.click(),
     }),
     new ComponentPickerOption(t("insert_video"), {
       icon: <VideoLibraryIcon fontSize="small" />,
@@ -163,16 +163,16 @@ export function useComponentPickerOptions(
       keywords: ["align"],
       onSelect: () => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, value),
     })),
-  ], [editor, hiddenImageInputRef, insertHeading, setBlock, t]);
+  ];
 }
 
 // "/" slash-command menu, built on Lexical's official typeahead-menu primitive.
 function ComponentPickerPlugin() {
   const [editor] = useLexicalComposerContext();
   const [query, setQuery] = useState<string | null>(null);
-  const hiddenImageInputRef = useRef<HTMLInputElement>(null);
+  const [imageInput, setImageInput] = useState<HTMLInputElement | null>(null);
   const checkForTriggerMatch = useBasicTypeaheadTriggerMatch("/", { minLength: 0 });
-  const allOptions = useComponentPickerOptions(editor, hiddenImageInputRef);
+  const allOptions = useComponentPickerOptions(editor, imageInput);
 
   const lowerQuery = query?.toLowerCase();
   const options = lowerQuery
@@ -185,7 +185,7 @@ function ComponentPickerPlugin() {
   return (
     <>
       <input
-        ref={hiddenImageInputRef}
+        ref={setImageInput}
         type="file"
         accept="image/*"
         multiple

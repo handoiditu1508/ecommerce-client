@@ -11,8 +11,8 @@ import Avatar from "@mui/material/Avatar";
 import CircularProgress from "@mui/material/CircularProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useRef } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
@@ -48,23 +48,21 @@ function UpdateCategoryPage() {
   const [updateCategory, updateResult] = useUpdateCategoryMutation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previousIconSelectionRef = useRef<string | undefined>(undefined);
-  const formValues = useMemo<UpdateCategoryForm | undefined>(() => (
-    categoryResult.data
-      ? {
-        id: categoryResult.data.id,
-        name: categoryResult.data.name,
-        iconFile: categoryResult.data.iconPath ? KEEP_CURRENT_ID : REMOVE_ICON_ID,
-        iconFileList: undefined,
-        isRemoveIcon: false,
-      }
-      : undefined
-  ), [categoryResult.data]);
+  const formValues: UpdateCategoryForm | undefined = categoryResult.data
+    ? {
+      id: categoryResult.data.id,
+      name: categoryResult.data.name,
+      iconFile: categoryResult.data.iconPath ? KEEP_CURRENT_ID : REMOVE_ICON_ID,
+      iconFileList: undefined,
+      isRemoveIcon: false,
+    }
+    : undefined;
   const formContext = useForm<UpdateCategoryForm>({ values: formValues });
   const category = categoryResult.data;
-  const iconSelection = formContext.watch("iconFile");
+  const iconSelection = useWatch({ control: formContext.control, name: "iconFile" });
   const defaultIconSelection = category?.iconPath ? KEEP_CURRENT_ID : REMOVE_ICON_ID;
 
-  const setFileInputRef = useCallback((fileInput: HTMLInputElement | null) => {
+  const setFileInputRef = (fileInput: HTMLInputElement | null) => {
     fileInputRef.current = fileInput;
 
     const handleFileSelectionCancel = () => {
@@ -76,7 +74,7 @@ function UpdateCategoryPage() {
       fileInput?.removeEventListener("cancel", handleFileSelectionCancel);
       if (fileInputRef.current === fileInput) fileInputRef.current = null;
     };
-  }, [defaultIconSelection, formContext]);
+  };
 
   // Open the file picker when the upload option is selected.
   useEffect(() => {

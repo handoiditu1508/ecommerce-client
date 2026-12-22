@@ -1,5 +1,5 @@
 import Suspense from "@/components/Suspense";
-import React, { MouseEventHandler, useEffect, useState } from "react";
+import React, { MouseEventHandler, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SendPreConfirmEmailModal from "./SendPreConfirmEmailModal";
 import useRegisterReducer from "./useRegisterReducer";
@@ -25,7 +25,10 @@ function RegisterPage() {
   const [registerState, registerDispatch] = useRegisterReducer();
 
   // handle when user click the link in email and redirect to step 3
-  useEffect(() => {
+  const [pageLoadTime] = useState(() => Date.now());
+  const [handledSearchParams, setHandledSearchParams] = useState<URLSearchParams>();
+  if (handledSearchParams !== searchParams) {
+    setHandledSearchParams(searchParams);
     const email = searchParams.get("email");
     if (email) {
       registerDispatch({
@@ -36,7 +39,7 @@ function RegisterPage() {
       const expiredTimeMiliseconds = parseInt(searchParams.get("expiredTime")!);
       const token = searchParams.get("token");
 
-      if (token && !isNaN(expiredTimeMiliseconds) && expiredTimeMiliseconds > Date.now()) {
+      if (token && !isNaN(expiredTimeMiliseconds) && expiredTimeMiliseconds > pageLoadTime) {
         registerDispatch({
           type: "SET_TOKEN",
           payload: token,
@@ -44,8 +47,7 @@ function RegisterPage() {
         setStep(RegisterStep.Register);
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }
 
   const handleSendPreConfirmEmailSuccess = () => {
     setStep(RegisterStep.VerifyEmail);

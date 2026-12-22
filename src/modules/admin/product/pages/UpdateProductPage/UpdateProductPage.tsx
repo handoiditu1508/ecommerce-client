@@ -18,7 +18,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { NIL as NIL_UUID } from "uuid";
@@ -95,7 +95,11 @@ function UpdateProductPage() {
   ), [productResult.data]);
   const formContext = useForm<UpdateProductCommand>({ values: formValues });
   const product = productResult.data;
-  const thumbnailId = formContext.watch("thumbnailId");
+  const thumbnailId = useWatch({ control: formContext.control, name: "thumbnailId" });
+  // discard the temporary upload preview once an existing image is chosen
+  if (temporaryThumbnailUrl && thumbnailId !== UPLOAD_NEW_ID && thumbnailId !== TEMPORARY_UPLOAD_ID) {
+    setTemporaryThumbnailUrl(undefined);
+  }
 
   const setFileInputRef = useCallback((fileInput: HTMLInputElement | null) => {
     fileInputRef.current = fileInput;
@@ -117,7 +121,6 @@ function UpdateProductPage() {
       fileInputRef.current?.click();
     } else if (thumbnailId !== TEMPORARY_UPLOAD_ID) {
       formContext.setValue("thumbnailFile", undefined);
-      setTemporaryThumbnailUrl(undefined);
     }
     if (thumbnailId !== UPLOAD_NEW_ID) {
       previousThumbnailIdRef.current = thumbnailId;

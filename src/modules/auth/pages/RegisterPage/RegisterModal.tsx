@@ -46,9 +46,9 @@ function RegisterModal({
     },
     mode: "onSubmit",
   });
-  const { watch } = formContext;
-  const password = watch("password");
-  const [passwordValidation, setPasswordValidation] = useState<PasswordValidatonResult>(validatePassword(password));
+  const [passwordValidation, setPasswordValidation] = useState<PasswordValidatonResult>(
+    () => validatePassword(formContext.getValues("password")),
+  );
   const formModel: DynamicFormModel<RegisterInput> = {
     submitButtonText: t("sign_up"),
     inputs: [

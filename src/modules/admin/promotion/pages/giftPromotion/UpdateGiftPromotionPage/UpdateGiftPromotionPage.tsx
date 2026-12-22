@@ -16,7 +16,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import GiftPromotionGiftsForm from "./GiftPromotionGiftsForm";
@@ -84,8 +84,8 @@ function UpdateGiftPromotionPage() {
     [knownProductsResult.data],
   );
   const formContext = useForm<UpdateGiftPromotionForm>({ values: giftPromotionResult.data });
-  const productIds = formContext.watch("productIds");
-  const excludedProductIds = formContext.watch("excludedProductIds");
+  const productIds = useWatch({ control: formContext.control, name: "productIds" });
+  const excludedProductIds = useWatch({ control: formContext.control, name: "excludedProductIds" });
   const productOptions = useProductSearchOptions<UpdateGiftPromotionForm, "productIds">(excludedProductIds, knownProducts);
   const excludedProductOptions = useProductSearchOptions<UpdateGiftPromotionForm, "excludedProductIds">(productIds, knownProducts);
 

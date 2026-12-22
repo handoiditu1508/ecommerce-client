@@ -1,5 +1,4 @@
 import DynamicForm, { DynamicFormModel } from "@/components/DynamicForm";
-import { DynamicInputOption } from "@/components/DynamicForm/models";
 import CONFIG from "@/configs";
 import useAppDispatch from "@/hooks/useAppDispatch";
 import useAppSelector from "@/hooks/useAppSelector";
@@ -13,8 +12,7 @@ import { pushNotification } from "@/redux/slices/notificationSlice";
 import PercentIcon from "@mui/icons-material/Percent";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -67,10 +65,7 @@ function CreateProductDiscountPage() {
   const { t } = useTranslation(["admin-product-discount", "translation", "admin"]);
   useGetCategoryTreesQuery();
   const categories = useAppSelector(categorySelectors.tree);
-  const categoryOptions = useMemo<DynamicInputOption<CreateProductDiscountCommand, "categoryIds">[]>(
-    () => categoriesToDynamicInputOptions<CreateProductDiscountCommand, "categoryIds">(categories),
-    [categories]
-  );
+  const categoryOptions = categoriesToDynamicInputOptions<CreateProductDiscountCommand, "categoryIds">(categories);
   const [createProductDiscount, result] = useCreateProductDiscountMutation();
   const formContext = useForm<CreateProductDiscountCommand>({
     defaultValues: {
@@ -79,9 +74,9 @@ function CreateProductDiscountPage() {
       isPercentage: false,
     },
   });
-  const productIds = formContext.watch("productIds");
-  const excludedProductIds = formContext.watch("excludedProductIds");
-  const isPercentage = formContext.watch("isPercentage");
+  const productIds = useWatch({ control: formContext.control, name: "productIds" });
+  const excludedProductIds = useWatch({ control: formContext.control, name: "excludedProductIds" });
+  const isPercentage = useWatch({ control: formContext.control, name: "isPercentage" });
   const productOptions = useProductSearchOptions<CreateProductDiscountCommand, "productIds">(excludedProductIds);
   const excludedProductOptions = useProductSearchOptions<CreateProductDiscountCommand, "excludedProductIds">(productIds);
 

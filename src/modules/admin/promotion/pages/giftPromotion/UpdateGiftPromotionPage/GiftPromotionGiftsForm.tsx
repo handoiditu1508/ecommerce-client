@@ -9,8 +9,8 @@ import GiftPromotion, { GiftPromotionDetail } from "@/models/entities/GiftPromot
 import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
 import { AutocompleteInputChangeReason } from "@mui/material/Autocomplete";
-import { useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 type GiftPromotionGiftsFormModel = {
@@ -82,56 +82,41 @@ function GiftPromotionGiftsForm({ giftPromotion }: GiftPromotionGiftsFormProps) 
     triggerSearch({ name: debouncedSearchText });
   }, [debouncedSearchText, triggerSearch]);
 
-  const formValues = useMemo<GiftPromotionGiftsFormModel>(() => ({
+  const formValues: GiftPromotionGiftsFormModel = {
     id: giftPromotion.id,
     giftPromotionDetails: giftPromotion.giftPromotionDetails,
-  }), [giftPromotion]);
+  };
   const formContext = useForm<GiftPromotionGiftsFormModel>({ values: formValues });
-  const details = formContext.watch("giftPromotionDetails");
+  const details = useWatch({ control: formContext.control, name: "giftPromotionDetails" });
 
-  const searchedGiftOptions = useMemo<GiftOption[]>(
-    () => (searchResult.data ?? []).map((gift) => ({ key: gift.id, label: gift.name, value: gift.id })),
-    [searchResult.data],
+  const searchedGiftOptions: GiftOption[] = (searchResult.data ?? []).map(
+    (gift) => ({ key: gift.id, label: gift.name, value: gift.id }),
   );
 
   // Every row shares the same search results, but each row must keep showing its own already-chosen
   // gift even after the shared search results move on to a different row's query.
-  const giftOptionsMap = useMemo<GiftOptionsMap>(() => {
-    const searchedGiftIds = new Set(searchedGiftOptions.map((option) => option.value));
-    const result: GiftOptionsMap = {};
+  const searchedGiftIds = new Set(searchedGiftOptions.map((option) => option.value));
+  const giftOptionsMap: GiftOptionsMap = {};
+  details.forEach((detail, index) => {
+    const path: GiftIdPath = `giftPromotionDetails.${index}.giftId`;
+    const knownOptions = detail.gift && !searchedGiftIds.has(detail.gift.id)
+      ? [{ key: detail.gift.id, label: detail.gift.name, value: detail.gift.id }]
+      : [];
+    giftOptionsMap[path] = [...knownOptions, ...searchedGiftOptions];
+  });
 
-    details.forEach((detail, index) => {
-      const path: GiftIdPath = `giftPromotionDetails.${index}.giftId`;
-      const knownOptions = detail.gift && !searchedGiftIds.has(detail.gift.id)
-        ? [{ key: detail.gift.id, label: detail.gift.name, value: detail.gift.id }]
-        : [];
-      result[path] = [...knownOptions, ...searchedGiftOptions];
-    });
+  const onInputChangeMap: Partial<Record<GiftIdPath, GiftInputChangeHandler>> = {};
+  details.forEach((_detail, index) => {
+    const path: GiftIdPath = `giftPromotionDetails.${index}.giftId`;
+    onInputChangeMap[path] = (_event, value, reason) => {
+      if (reason === "input") setSearchText(value);
+    };
+  });
 
-    return result;
-  }, [details, searchedGiftOptions]);
-
-  const onInputChangeMap = useMemo<Partial<Record<GiftIdPath, GiftInputChangeHandler>>>(() => {
-    const result: Partial<Record<GiftIdPath, GiftInputChangeHandler>> = {};
-
-    details.forEach((_detail, index) => {
-      const path: GiftIdPath = `giftPromotionDetails.${index}.giftId`;
-      result[path] = (_event, value, reason) => {
-        if (reason === "input") setSearchText(value);
-      };
-    });
-
-    return result;
-  }, [details]);
-
-  const loadingMap = useMemo<Partial<Record<GiftIdPath, boolean>>>(() => {
-    const result: Partial<Record<GiftIdPath, boolean>> = {};
-    details.forEach((_detail, index) => {
-      result[`giftPromotionDetails.${index}.giftId`] = searchResult.isFetching;
-    });
-
-    return result;
-  }, [details, searchResult.isFetching]);
+  const loadingMap: Partial<Record<GiftIdPath, boolean>> = {};
+  details.forEach((_detail, index) => {
+    loadingMap[`giftPromotionDetails.${index}.giftId`] = searchResult.isFetching;
+  });
 
   const handleSubmit = async (data: GiftPromotionGiftsFormModel) => {
     try {

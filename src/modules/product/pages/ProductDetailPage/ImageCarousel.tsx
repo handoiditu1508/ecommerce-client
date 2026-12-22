@@ -7,7 +7,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Skeleton from "@mui/material/Skeleton";
 import { useTheme } from "@mui/material/styles";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import "swiper/css";
 import "swiper/css/navigation";
 import { Swiper, SwiperClass, SwiperSlide } from "swiper/react";
@@ -26,11 +26,10 @@ function ImageCarousel({ defaultIndex = 0, images = CONFIG.EMPTY_ARRAY }: ImageC
   );
   const selectedImage: SimpleFileView | undefined = images[selectedIndex];
 
-  useEffect(() => {
-    if (selectedIndex >= images.length) {
-      setSelectedIndex(0);
-    }
-  }, [selectedIndex, images.length]);
+  // fall back to the first image when the selected one no longer exists
+  if (selectedIndex !== 0 && selectedIndex >= images.length) {
+    setSelectedIndex(0);
+  }
 
   const handlePrevThumbnail = () => {
     if (swiperRef) {
