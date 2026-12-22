@@ -4,7 +4,14 @@ import { defineConfig } from "vite";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react({
+      babel: {
+        // React Compiler must run first in the Babel pipeline.
+        plugins: ["babel-plugin-react-compiler"],
+      },
+    }),
+  ],
   envDir: "environments",
   resolve: {
     alias: [
