@@ -6,7 +6,12 @@ import mkcert from "vite-plugin-mkcert";
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    react(),
+    react({
+      babel: {
+        // React Compiler must run first in the Babel pipeline.
+        plugins: ["babel-plugin-react-compiler"],
+      },
+    }),
     // for https in development; skipped under Vitest, where no dev server or certificate is needed
     ...(process.env.VITEST ? [] : [mkcert()]),
   ],

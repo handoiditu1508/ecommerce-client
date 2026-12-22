@@ -10,6 +10,7 @@ import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import Stack, { StackProps } from "@mui/material/Stack";
 import { styled } from "@mui/material/styles";
+import { useForkRef } from "@mui/material/utils";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import classNames from "classnames";
@@ -113,6 +114,35 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 
 type FileInputStatus = "idle" | "dragover" | "loading" | "uploaded";
 
+type FileInputInteraction = Exclude<FileInputStatus, "uploaded">;
+
+/**
+ * Write files into the native file input, so forms and its `required` validation see them.
+ */
+function writeFilesToInput(input: HTMLInputElement, fileList: FileList | File[]) {
+  // no file found
+  if (!fileList.length) {
+    input.value = "";
+
+    return;
+  }
+
+  // input not multiple => select 1st file
+  if (!input.attributes.getNamedItem("multiple") && fileList.length > 1) {
+    const container = new DataTransfer();
+    container.items.add(fileList[0]);
+    input.files = container.files;
+  } else if (Array.isArray(fileList)) {
+    const container = new DataTransfer();
+    fileList.forEach((file) => {
+      container.items.add(file);
+    });
+    input.files = container.files;
+  } else {
+    input.files = fileList;
+  }
+}
+
 type OwnProps = {
   /**
    * set `undefined` for uncontrolled input.
@@ -141,27 +171,32 @@ function FileInput({
   onChangeInput = CONFIG.EMPTY_FUNCTION,
   ...props
 }: FileInputProps) {
-  const [status, setStatus] = useState<FileInputStatus>();
+  const [interaction, setInteraction] = useState<FileInputInteraction>("idle");
+  // 1st selected file of an uncontrolled input; a controlled input reads it from `files`
+  const [uncontrolledFile, setUncontrolledFile] = useState<File>();
   const [inputValue, setInputValue] = useState<string>("");
   const [previewUrl, setPreviewUrl] = useState<string>();
   const dragInnerCounter = useRef<number>(0);
-  const hiddenFileInputRef = useRef<HTMLInputElement>({} as HTMLInputElement);
+  const hiddenFileInputRef = useRef<HTMLInputElement>(null);
+  const handleInputRef = useForkRef(hiddenFileInputRef, inputProps?.ref);
+
+  const currentFile: File | undefined = files ? files[0] : uncontrolledFile;
+  const status: FileInputStatus = interaction !== "idle" ? interaction : currentFile ? "uploaded" : "idle";
 
   useEffect(() => {
-    if (files) {
-      setFileListToInput(files);
+    if (files && hiddenFileInputRef.current) {
+      writeFilesToInput(hiddenFileInputRef.current, files);
     }
   }, [files]);
 
   useEffect(() => {
-    const file = hiddenFileInputRef.current.files?.item(0);
-    if (!file?.type.startsWith("image/")) {
+    if (!currentFile?.type.startsWith("image/")) {
       setPreviewUrl(undefined);
 
       return;
     }
 
-    const objectUrl = URL.createObjectURL(file);
+    const objectUrl = URL.createObjectURL(currentFile);
     setPreviewUrl(objectUrl);
 
     return () => {
@@ -171,30 +206,37 @@ function FileInput({
       // the URL out from under an <img> the browser is still displaying.
       setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
     };
-  }, [files, status]);
+  }, [currentFile]);
+
+  const setUncontrolledFiles = (fileList: FileList | File[]) => {
+    const input = hiddenFileInputRef.current;
+    if (!input) return;
+    writeFilesToInput(input, fileList);
+    setUncontrolledFile(input.files?.item(0) ?? undefined);
+  };
 
   const startDrag: React.DragEventHandler<HTMLDivElement> = (event) => {
     if (disabled || readOnly) return;
     event.preventDefault();
     dragInnerCounter.current++;
-    setStatus("dragover");
+    setInteraction("dragover");
   };
 
   const endDrag: React.DragEventHandler<HTMLDivElement> = (event) => {
     if (disabled || readOnly) return;
     dragInnerCounter.current--;
     if (dragInnerCounter.current === 0) {
-      setStatus("idle");
+      setInteraction("idle");
     }
   };
 
   const dropFile: React.DragEventHandler<HTMLDivElement> = (event) => {
     if (disabled || readOnly) return;
     event.preventDefault();
-    setStatus("idle");
+    setInteraction("idle");
     dragInnerCounter.current--;
     if (!files) {
-      setFileListToInput(event.dataTransfer.files);
+      setUncontrolledFiles(event.dataTransfer.files);
     }
     onFilesChange(Array.from(event.dataTransfer.files), "drop");
     if (inputProps && inputProps.onChange) {
@@ -206,26 +248,13 @@ function FileInput({
 
   const openFileSelectWindow = () => {
     if (disabled || readOnly) return;
-    hiddenFileInputRef.current.click();
-  };
-
-  const assignRef = (element: HTMLInputElement | null) => {
-    if (element) {
-      hiddenFileInputRef.current = element;
-      if (inputProps && inputProps.ref) {
-        if (typeof inputProps.ref === "function") {
-          inputProps.ref(element);
-        } else {
-          inputProps.ref.current = element;
-        }
-      }
-    }
+    hiddenFileInputRef.current?.click();
   };
 
   const reset = (event?: React.FormEvent<HTMLInputElement>) => {
     if (disabled || readOnly) return;
     if (!files) {
-      setFileListToInput(CONFIG.EMPTY_ARRAY);
+      setUncontrolledFiles(CONFIG.EMPTY_ARRAY);
     }
     onFilesChange(CONFIG.EMPTY_ARRAY, "reset");
     if (inputProps && inputProps.onReset) {
@@ -242,7 +271,7 @@ function FileInput({
 
   const uploadFile: React.ChangeEventHandler<HTMLInputElement> = (event) => {
     if (!files) {
-      setStatus("uploaded");
+      setUncontrolledFile(event.currentTarget.files?.item(0) ?? undefined);
     }
     onFilesChange(Array.from(event.currentTarget.files || CONFIG.EMPTY_ARRAY), "browse");
     if (inputProps && inputProps.onChange) {
@@ -253,12 +282,12 @@ function FileInput({
   const loadFileFromInputValue = async () => {
     try {
       if (disabled || readOnly) return;
-      setStatus("loading");
+      setInteraction("loading");
       const file = await loadFileFromUrl(inputValue, uuidv1());
       const fileArray = [file];
-      setStatus("idle");
+      setInteraction("idle");
       if (!files) {
-        setFileListToInput(fileArray);
+        setUncontrolledFiles(fileArray);
       }
       onFilesChange(fileArray, "url");
       if (inputProps && inputProps.onChange) {
@@ -267,7 +296,7 @@ function FileInput({
         } as React.ChangeEvent<HTMLInputElement>);
       }
     } catch (error) {
-      setStatus("idle");
+      setInteraction("idle");
       console.error(error);
     }
   };
@@ -278,7 +307,7 @@ function FileInput({
       return;
     }
     if (!files) {
-      setFileListToInput(event.clipboardData.files);
+      setUncontrolledFiles(event.clipboardData.files);
     }
     onFilesChange(Array.from(event.clipboardData.files), "clipboard");
     if (inputProps && inputProps.onChange) {
@@ -286,32 +315,6 @@ function FileInput({
         target: hiddenFileInputRef.current,
       } as React.ChangeEvent<HTMLInputElement>);
     }
-  };
-
-  const setFileListToInput = (fileList: FileList | File[]) => {
-    // no file found
-    if (!fileList.length) {
-      hiddenFileInputRef.current.value = "";
-      setStatus("idle");
-
-      return;
-    }
-
-    // input not multiple => select 1st file
-    if (!hiddenFileInputRef.current.attributes.getNamedItem("multiple") && fileList.length > 1) {
-      const container = new DataTransfer();
-      container.items.add(fileList[0]);
-      hiddenFileInputRef.current.files = container.files;
-    } else if (Array.isArray(fileList)) {
-      const container = new DataTransfer();
-      fileList.forEach((file) => {
-        container.items.add(file);
-      });
-      hiddenFileInputRef.current.files = container.files;
-    } else {
-      hiddenFileInputRef.current.files = fileList;
-    }
-    setStatus("uploaded");
   };
 
   const onPressEnter: React.KeyboardEventHandler<HTMLInputElement> = (event) => {
@@ -376,10 +379,10 @@ function FileInput({
               component="img"
               className="preview-thumbnail"
               src={previewUrl}
-              alt={hiddenFileInputRef.current.files?.item(0)?.name ?? ""}
+              alt={currentFile?.name ?? ""}
             />
           )
-          : <Typography variant="subtitle1" noWrap maxWidth="100%">{hiddenFileInputRef.current.files?.item(0)?.name}</Typography>}
+          : <Typography variant="subtitle1" noWrap maxWidth="100%">{currentFile?.name}</Typography>}
         <Button size="small" disabled={disabled || readOnly} onClick={() => reset()}>Retry</Button>
       </Box>
       <Box className="loading-overlay">
@@ -397,7 +400,7 @@ function FileInput({
           opacity: 0, // hide input using hidden will cause unfocusable issue
         }}
         {...inputProps}
-        ref={assignRef}
+        ref={handleInputRef}
         disabled={disabled || readOnly || inputProps?.disabled}
         onChange={uploadFile}
         onReset={reset}
